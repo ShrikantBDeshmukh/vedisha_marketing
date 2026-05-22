@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance Optimization: stop observing once element is visible
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -45,20 +45,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Fluid Progress Bar (Reading Progress)
+    // 3. Optimized Reading Progress Bar
     const injectProgressBar = () => {
         const progressContainer = document.createElement('div');
-        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent;';
+        // Performance: pointer-events: none to avoid interfering with clicks
+        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent; pointer-events:none;';
+
         const progressBar = document.createElement('div');
-        progressBar.style = 'width:0%; height:100%; background:var(--c-accent); transition: width 0.1s;';
+        // Performance: Use transform: scaleX(0) and transform-origin: left to move work to the compositor
+        // Performance: will-change: transform hints the browser for optimization
+        progressBar.style = 'width:100%; height:100%; background:var(--c-accent); transform: scaleX(0); transform-origin: left; will-change: transform; transition: transform 0.1s;';
+
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
+        // Cache layout properties to avoid layout thrashing
+        let scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+
+        // Update cached values on resize
+        if (window.ResizeObserver) {
+            const ro = new ResizeObserver(() => {
+                scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            });
+            ro.observe(document.documentElement);
+        } else {
+            window.addEventListener('resize', () => {
+                scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            }, { passive: true });
+        }
+
+        let ticking = false;
         window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            if (!ticking) {
+                // Performance: throttle updates using requestAnimationFrame
+                window.requestAnimationFrame(() => {
+                    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                    const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+                    // transform: scaleX is much cheaper than changing width
+                    progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+                    ticking = false;
+                });
+                ticking = true;
+            }
         }, { passive: true });
     };
     injectProgressBar();
