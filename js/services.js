@@ -3,7 +3,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const serviceCards = document.querySelectorAll('.service-card');
 
-    const toggleCard = (card) => {
+    const toggleCard = (card, event) => {
+        // Prevent toggling if a link was clicked
+        if (event && event.target.closest('a')) {
+            return;
+        }
+
         const isExpanded = card.classList.contains('expanded');
 
         // Close all other cards (accordion style)
@@ -25,13 +30,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     serviceCards.forEach(card => {
-        card.addEventListener('click', () => toggleCard(card));
+        card.addEventListener('click', (e) => toggleCard(card, e));
 
         // Keyboard accessibility: handle Enter and Space keys
         card.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault(); // Prevent page scroll on Space
-                toggleCard(card);
+                // If it's the space key, prevent page scroll
+                if (e.key === ' ') {
+                    e.preventDefault();
+                }
+                toggleCard(card, e);
             }
         });
     });

@@ -135,16 +135,21 @@
 .service-details {
   max-height: 0;
   opacity: 0;
+  visibility: hidden;
+  margin-top: 0;
+  padding-top: 0;
   overflow: hidden;
-  transition: all 0.6s var(--ease-out);
+  transition: max-height 0.6s var(--ease-out), opacity 0.4s var(--ease-out), visibility 0s linear 0.6s, margin 0.6s var(--ease-out), padding 0.6s var(--ease-out);
 }
 
 .service-card.expanded .service-details {
   max-height: 1000px;
   opacity: 1;
+  visibility: visible;
   padding-top: 32px;
   margin-top: 32px;
   border-top: 1px solid var(--c-border);
+  transition: max-height 0.6s var(--ease-out), opacity 0.6s var(--ease-out), visibility 0s, margin 0.6s var(--ease-out), padding 0.6s var(--ease-out);
 }
 
 /* Comparison Table Adaptive Shell */
