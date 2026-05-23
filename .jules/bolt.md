@@ -3,5 +3,9 @@
 **Action:** Always prefer `<link>` over `@import` for critical assets and wrap scroll/resize handlers in `requestAnimationFrame`.
 
 ## 2025-05-16 - [CSS Waterfall Elimination via Script Injection]
-**Learning:** Using `@import` inside page-specific CSS files to load a `global.css` creates a sequential waterfall (HTML -> Page CSS -> Global CSS) that significantly delays the Critical Rendering Path. In a static site without a complex bundler, automating the injection of global styles directly into HTML `<head>` using maintenance scripts is the most efficient way to achieve parallel loading without manual overhead.
+**Learning:** Using `@import` inside page-specific CSS files to load a `global.css` creates a sequential waterfall (HTML -> Page CSS -> Global CSS) that significantly delays the Critical Rendering Path. In a static site without a bundle, automating the injection of global styles directly into HTML `<head>` using maintenance scripts is the most efficient way to achieve parallel loading without manual overhead.
 **Action:** Remove `@import` from CSS and use `sync-components.js` or equivalent build scripts to manage global asset injection with relative path awareness.
+
+## 2025-05-17 - [Compositor-Thread Scroll Progress & Observer Cleanup]
+**Learning:** Updating `width` on a reading progress bar during scroll events triggers continuous layout reflows; switching to `transform: scaleX()` moves the work to the compositor thread. Additionally, IntersectionObservers should `unobserve` elements once visible to minimize main thread work. Using `ResizeObserver` to cache `scrollHeight` avoids expensive layout reads during high-frequency scroll events.
+**Action:** Use GPU-accelerated properties (transform, opacity) for scroll-driven UI and always `unobserve` one-time animation targets.
