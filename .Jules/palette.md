@@ -5,3 +5,7 @@
 ## 2026-05-22 - [Accessible Interactive Cards]
 **Learning:** Interactive "cards" or "tiles" that use inline `onclick` often lack keyboard support and screen reader context. Simply adding a click listener is insufficient for true accessibility.
 **Action:** Always implement the following for interactive cards: `role="button"`, `tabindex="0"`, `aria-expanded` (if toggling state), and `aria-labelledby` linked to the card's internal heading. In JS, handle both `click` and `keydown` (Enter/Space) to ensure all users can interact with the element.
+
+## 2026-05-24 - [Tabbable Content in Collapsed Panels]
+**Learning:** Content inside collapsed accordion panels (e.g., links, buttons) remains in the tab order if only `opacity: 0` or `max-height: 0` is used, causing a confusing "ghost focus" for keyboard users.
+**Action:** Use `visibility: hidden` on collapsed panels and `visibility: visible` on expanded ones. To maintain smooth animations, use a timed transition for visibility (e.g., `transition: ..., visibility 0s linear 0.6s`) so the element becomes truly "hidden" only after the height/opacity animation completes.
