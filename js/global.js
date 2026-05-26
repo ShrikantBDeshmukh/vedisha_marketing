@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: Stop observing once animation is triggered to reduce main thread load
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         observer.observe(el);
     });
 
-    // 2. Real-time Form Validation (if forms exist)
+    // 2. Real-time Form Validation
     const forms = document.querySelectorAll('form');
     forms.forEach(form => {
         const inputs = form.querySelectorAll('input, textarea');
@@ -45,20 +45,50 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Fluid Progress Bar (Reading Progress)
+    // 3. Optimized Reading Progress Bar
     const injectProgressBar = () => {
         const progressContainer = document.createElement('div');
-        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent;';
+        // Performance: will-change for GPU acceleration, pointer-events none to avoid interaction blocking
+        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent; pointer-events:none;';
+
         const progressBar = document.createElement('div');
-        progressBar.style = 'width:0%; height:100%; background:var(--c-accent); transition: width 0.1s;';
+        // Performance: Use transform: scaleX() and transform-origin: left for composited animations (cheaper than width)
+        progressBar.style = 'width:100%; height:100%; background:var(--c-accent, #6366f1); transform: scaleX(0); transform-origin: left; transition: transform 0.1s linear; will-change: transform;';
+
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
+        let scrollHeight = 0;
+        let isTicking = false;
+
+        const updateScrollHeight = () => {
+            scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        };
+
+        // Cache scrollHeight using ResizeObserver to avoid layout thrashing on scroll
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(() => {
+                updateScrollHeight();
+            });
+            ro.observe(document.documentElement);
+        } else {
+            window.addEventListener('resize', updateScrollHeight, { passive: true });
+        }
+
+        // Initial calculation
+        updateScrollHeight();
+
         window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            if (!isTicking) {
+                // Performance: Throttle with requestAnimationFrame to sync with display refresh rate
+                window.requestAnimationFrame(() => {
+                    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                    const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+                    progressBar.style.transform = `scaleX(${progress})`;
+                    isTicking = false;
+                });
+                isTicking = true;
+            }
         }, { passive: true });
     };
     injectProgressBar();
