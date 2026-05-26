@@ -31,7 +31,27 @@
     line-height: 1.6;
     margin-top: 0.5rem;
 }
-/* Mega Menu overrides */
-.group:hover .mega-menu {
-    display: flex !important;
+/* Mega Menu UX & Transitions */
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
+    display: grid !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateX(-50%) translateY(0) !important;
+    pointer-events: auto !important;
+}
+
+.group:hover button[aria-haspopup="true"] svg,
+.group:focus-within button[aria-haspopup="true"] svg {
+    transform: rotate(180deg);
+}
+
+.mega-menu::before {
+    content: '';
+    position: absolute;
+    top: -1.5rem;
+    left: 0;
+    width: 100%;
+    height: 1.5rem;
+    background: transparent;
 }
