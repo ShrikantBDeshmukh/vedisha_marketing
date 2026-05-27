@@ -13,7 +13,7 @@
         <span class="bg-gradient-to-br from-teal-400 to-blue-600 text-white w-10 h-10 flex items-center justify-center rounded-xl shadow-md" aria-hidden="true">V</span>
         <span>Vedisha</span>
       </a>
-      <button class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" type="button" aria-expanded="false" aria-controls="mobile-nav" id="nav-toggle">
+      <button class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" type="button" aria-expanded="false" aria-controls="mobile-nav" id="nav-toggle" aria-label="Toggle navigation menu">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
       </button>
       <nav class="hidden md:flex items-center gap-8" aria-label="Primary navigation">
@@ -37,13 +37,63 @@
 
   document.body.insertAdjacentElement('afterbegin', newHeader);
   
-  const toggle = newHeader.querySelector('#nav-toggle');
-  const nav = newHeader.querySelector('#mobile-nav');
-  if (toggle && nav) {
-      toggle.addEventListener('click', () => {
-          nav.classList.toggle('hidden');
-          nav.classList.toggle('flex');
-          toggle.setAttribute('aria-expanded', nav.classList.contains('flex'));
+  const headerNavToggle = newHeader.querySelector('#nav-toggle');
+  const headerMobileNav = newHeader.querySelector('#mobile-nav');
+  if (headerNavToggle && headerMobileNav) {
+      headerNavToggle.addEventListener('click', () => {
+          headerMobileNav.classList.toggle('hidden');
+          headerMobileNav.classList.toggle('flex');
+          headerNavToggle.setAttribute('aria-expanded', headerMobileNav.classList.contains('flex'));
+      });
+  }
+
+  // Active Link Highlighting
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const headerNavLinks = newHeader.querySelectorAll('nav a, #mobile-nav a');
+  headerNavLinks.forEach(link => {
+      const linkPath = link.getAttribute('href');
+      if (linkPath === currentPath) {
+          link.classList.add('text-blue-600');
+          link.classList.remove('text-slate-600');
+          if (link.closest('#mobile-nav')) {
+            link.classList.add('bg-blue-50/50', 'border-l-4', 'border-blue-600');
+          }
+      }
+  });
+
+  // Expertise Mega Menu Keyboard Accessibility
+  const expertiseTrigger = newHeader.querySelector('.group button');
+  const expertiseMenu = newHeader.querySelector('.mega-menu');
+
+  if (expertiseTrigger && expertiseMenu) {
+      expertiseTrigger.setAttribute('aria-haspopup', 'true');
+      expertiseTrigger.setAttribute('aria-expanded', 'false');
+
+      // Mouse listeners for aria-expanded
+      expertiseTrigger.parentElement.addEventListener('mouseenter', () => {
+          expertiseTrigger.setAttribute('aria-expanded', 'true');
+      });
+      expertiseTrigger.parentElement.addEventListener('mouseleave', () => {
+          expertiseTrigger.setAttribute('aria-expanded', 'false');
+      });
+
+      // Keyboard support
+      expertiseTrigger.addEventListener('focus', () => {
+          expertiseTrigger.setAttribute('aria-expanded', 'true');
+      });
+
+      expertiseTrigger.parentElement.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+              expertiseTrigger.setAttribute('aria-expanded', 'false');
+              expertiseTrigger.focus();
+          }
+      });
+
+      // Reset ARIA when focus leaves the group
+      expertiseTrigger.parentElement.addEventListener('focusout', (e) => {
+          if (!expertiseTrigger.parentElement.contains(e.relatedTarget)) {
+              expertiseTrigger.setAttribute('aria-expanded', 'false');
+          }
       });
   }
 })();
