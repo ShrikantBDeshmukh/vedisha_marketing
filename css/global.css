@@ -32,6 +32,7 @@
     margin-top: 0.5rem;
 }
 /* Mega Menu overrides */
-.group:hover .mega-menu {
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
     display: flex !important;
 }
