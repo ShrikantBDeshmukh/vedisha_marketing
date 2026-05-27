@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: unobserve after animation is triggered
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -45,22 +45,61 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Fluid Progress Bar (Reading Progress)
+    // 3. Optimized Reading Progress Bar
     const injectProgressBar = () => {
         const progressContainer = document.createElement('div');
-        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent;';
+        progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent; pointer-events:none;';
+
         const progressBar = document.createElement('div');
-        progressBar.style = 'width:0%; height:100%; background:var(--c-accent); transition: width 0.1s;';
+        // Use transform: scaleX(0) and transform-origin: left for GPU-accelerated width changes
+        // will-change: transform hints the browser for optimization
+        progressBar.style = 'width:100%; height:100%; background:var(--c-accent, #3b82f6); transform: scaleX(0); transform-origin: left; will-change: transform; transition: transform 0.1s linear;';
+
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        let scrollHeight = 0;
+        let clientHeight = 0;
+        let ticking = false;
+
+        const updateMetrics = () => {
+            scrollHeight = document.documentElement.scrollHeight;
+            clientHeight = document.documentElement.clientHeight;
+        };
+
+        // Initial metrics
+        updateMetrics();
+
+        // Use ResizeObserver to cache height values, avoiding layout thrashing during scroll
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(updateMetrics);
+            ro.observe(document.documentElement);
+            ro.observe(document.body);
+        } else {
+            window.addEventListener('resize', updateMetrics, { passive: true });
+        }
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            const maxScroll = scrollHeight - clientHeight;
+            const progress = maxScroll > 0 ? scrollTop / maxScroll : 0;
+
+            progressBar.style.transform = `scaleX(${progress})`;
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                // Throttle with requestAnimationFrame for 60fps performance
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
         }, { passive: true });
     };
-    injectProgressBar();
+
+    // Only inject if it's a long page (optional, but good for UX)
+    if (document.documentElement.scrollHeight > window.innerHeight * 1.5) {
+        injectProgressBar();
+    }
 
 });
