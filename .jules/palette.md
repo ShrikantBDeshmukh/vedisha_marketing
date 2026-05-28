@@ -1,0 +1,3 @@
+## 2025-05-14 - Header UX & Accessibility
+**Learning:** To improve keyboard accessibility for hover-dependent UI patterns (like the mega-menu) without complex JS refactors, use the CSS `:focus-within` pseudo-class to toggle visibility when a child element receives focus. Additionally, active link highlighting should be selective (e.g., targeting links with standard text classes) to prevent breaking the styling of high-contrast CTA buttons.
+**Action:** Always combine `:hover` and `:focus-within` for dropdowns/menus. Use selective class filters in JS when applying active states to shared navigation components.
