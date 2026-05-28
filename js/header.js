@@ -46,4 +46,31 @@
           toggle.setAttribute('aria-expanded', nav.classList.contains('flex'));
       });
   }
+
+  // Active Link Highlighting
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const navLinks = newHeader.querySelectorAll('nav a, #mobile-nav a');
+
+  navLinks.forEach(link => {
+      // Only highlight standard links (those with text-slate-600)
+      if (!link.classList.contains('text-slate-600')) return;
+
+      const href = link.getAttribute('href');
+      if (href === currentPath) {
+          link.classList.add('text-blue-600');
+          link.classList.remove('text-slate-600');
+          link.setAttribute('aria-current', 'page');
+
+          // If it's in a mega-menu, highlight the parent button
+          const megaMenu = link.closest('.mega-menu');
+          if (megaMenu) {
+              const parentGroup = megaMenu.closest('.group');
+              const parentBtn = parentGroup ? parentGroup.querySelector('button') : null;
+              if (parentBtn) {
+                  parentBtn.classList.add('text-blue-600');
+                  parentBtn.classList.remove('text-slate-600');
+              }
+          }
+      }
+  });
 })();
