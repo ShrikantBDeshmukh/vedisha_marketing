@@ -37,6 +37,16 @@
 
   document.body.insertAdjacentElement('afterbegin', newHeader);
   
+  // Close mega-menu on Escape key
+  newHeader.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+          const megaMenuTrigger = newHeader.querySelector('.group button');
+          if (megaMenuTrigger && document.activeElement && megaMenuTrigger.parentElement.contains(document.activeElement)) {
+              megaMenuTrigger.focus();
+          }
+      }
+  });
+
   const toggle = newHeader.querySelector('#nav-toggle');
   const nav = newHeader.querySelector('#mobile-nav');
   if (toggle && nav) {
