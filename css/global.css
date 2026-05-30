@@ -32,6 +32,11 @@
     margin-top: 0.5rem;
 }
 /* Mega Menu overrides */
-.group:hover .mega-menu {
-    display: flex !important;
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
+    display: grid !important;
+}
+/* Ensure Escape key can hide it by overriding the focus-within/hover state */
+#expertise-toggle[aria-expanded="false"] ~ .mega-menu {
+    display: none !important;
 }
