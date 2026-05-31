@@ -32,6 +32,15 @@
     margin-top: 0.5rem;
 }
 /* Mega Menu overrides */
-.group:hover .mega-menu {
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
     display: flex !important;
+}
+
+/*
+   Hide mega-menu if specifically closed via ARIA,
+   but only if JS is enabled to avoid breaking it for no-JS users
+*/
+.js-enabled #expertise-toggle[aria-expanded="false"] ~ .mega-menu {
+    display: none !important;
 }
