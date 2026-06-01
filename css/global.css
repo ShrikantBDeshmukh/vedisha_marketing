@@ -1,4 +1,16 @@
 
+:root {
+    --c-accent: #0d9488;
+}
+
+/* Global Accessibility Improvements */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+}
+
 /* Custom AEO & Header Styles */
 .aeo-snippet {
     background: linear-gradient(to right, #f0fdfa, #eff6ff);
@@ -32,6 +44,7 @@
     margin-top: 0.5rem;
 }
 /* Mega Menu overrides */
-.group:hover .mega-menu {
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
     display: flex !important;
 }
