@@ -31,7 +31,21 @@
     line-height: 1.6;
     margin-top: 0.5rem;
 }
-/* Mega Menu overrides */
-.group:hover .mega-menu {
-    display: flex !important;
+
+/* Mega Menu Accessibility & Visuals */
+.js-enabled .mega-menu {
+    display: none;
+}
+
+.mega-menu.flex {
+    display: grid !important;
+}
+
+/* Fallback for no-JS or hover */
+.group:hover .mega-menu,
+html:not(.js-enabled) .group:focus-within .mega-menu {
+    display: grid !important;
+    opacity: 100 !important;
+    visibility: visible !important;
+    transform: scale(1) !important;
 }
