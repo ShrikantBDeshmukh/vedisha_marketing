@@ -119,6 +119,7 @@
               <svg viewBox="0 0 24 24" fill="none" class="text-slate-400 group-hover:text-teal-700 transition" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
               <span class="text-sm font-bold text-slate-700">Copy</span>
             </button>
+            <div id="copy-announcer" class="sr-only" aria-live="polite"></div>
           </div>
         </div>
 
@@ -198,14 +199,31 @@
   (function () {
     'use strict';
     const copyBtn = document.getElementById('copyEmailBtn');
+    const announcer = document.getElementById('copy-announcer');
+    const copyIcon = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>';
+    const checkIcon = '<polyline points="20 6 9 17 4 12"></polyline>';
+    let timeoutId;
+
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         const email = this.getAttribute('data-copy');
         const label = this.querySelector('span');
+        const svg = this.querySelector('svg');
+
         if (navigator.clipboard) {
           navigator.clipboard.writeText(email).then(() => {
+            clearTimeout(timeoutId);
+            this.classList.add('copied');
             label.textContent = 'Copied!';
-            setTimeout(() => { label.textContent = 'Copy'; }, 2000);
+            svg.innerHTML = checkIcon;
+            if (announcer) announcer.textContent = 'Email address copied to clipboard';
+
+            timeoutId = setTimeout(() => {
+              this.classList.remove('copied');
+              label.textContent = 'Copy';
+              svg.innerHTML = copyIcon;
+              if (announcer) announcer.textContent = '';
+            }, 2000);
           });
         }
       });
