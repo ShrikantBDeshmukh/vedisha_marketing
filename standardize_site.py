@@ -45,10 +45,28 @@ def update_html_file(filepath):
     content = re.sub(r'"latitude":\s*"[^"]*"', f'"latitude": "{NEW_LAT}"', content)
     content = re.sub(r'"longitude":\s*"[^"]*"', f'"longitude": "{NEW_LON}"', content)
 
-    # 3. Update Map Iframes
-    content = re.sub(r'src="https://maps\.google\.com/maps\?q=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
-    # Also catch other variations if any
-    content = re.sub(r'src="https://www\.google\.com/maps/embed\?pb=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
+    # 3. Update Map Iframes with Security Attributes
+    def update_iframe(match):
+        iframe = match.group(0)
+        # Update src
+        iframe = re.sub(r'src="https://[^"]+"', f'src="{NEW_IFRAME_SRC}"', iframe)
+
+        sandbox = 'allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox'
+        referrerpolicy = 'strict-origin-when-cross-origin'
+
+        if 'sandbox=' not in iframe:
+            iframe = iframe.replace('<iframe', f'<iframe sandbox="{sandbox}"')
+        else:
+            iframe = re.sub(r'sandbox="[^"]*"', f'sandbox="{sandbox}"', iframe)
+
+        if 'referrerpolicy=' not in iframe:
+            iframe = iframe.replace('<iframe', f'<iframe referrerpolicy="{referrerpolicy}"')
+        else:
+            iframe = re.sub(r'referrerpolicy="[^"]*"', f'referrerpolicy="{referrerpolicy}"', iframe)
+
+        return iframe
+
+    content = re.sub(r'<iframe[^>]*?google\.com/maps[^>]*?>', update_iframe, content)
 
     # 4. Inject Growth Narrative if not present and if it's a main page (not privacy/terms)
     if "The Marathwada Growth Narrative" not in content and "index.html" not in filepath and "privacy" not in filepath and "terms" not in filepath:
