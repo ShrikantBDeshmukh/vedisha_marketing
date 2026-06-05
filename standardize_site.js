@@ -42,7 +42,24 @@ files.forEach(file => {
     content = content.replace(/"latitude":\s*"[^"]*"/g, `"latitude": "${NEW_LAT}"`);
     content = content.replace(/"longitude":\s*"[^"]*"/g, `"longitude": "${NEW_LON}"`);
 
-    // 2. Update Iframes
+    // 2. Update Iframes with security attributes
+    const securityAttrs = 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"';
+
+    content = content.replace(/<iframe[^>]*src="https:\/\/maps\.google\.com\/maps\?q=[^"]+"[^>]*><\/iframe>/g, (match) => {
+        if (!match.includes('sandbox=')) {
+            return match.replace('></iframe>', ` ${securityAttrs}></iframe>`);
+        }
+        return match;
+    });
+
+    content = content.replace(/<iframe[^>]*src="https:\/\/www\.google\.com\/maps\/embed\?pb=[^"]+"[^>]*><\/iframe>/g, (match) => {
+        if (!match.includes('sandbox=')) {
+            return match.replace('></iframe>', ` ${securityAttrs}></iframe>`);
+        }
+        return match;
+    });
+
+    // Fallback for multi-line iframes or those with other attributes
     content = content.replace(/src="https:\/\/maps\.google\.com\/maps\?q=[^"]+"/g, `src="${NEW_IFRAME_SRC}"`);
     content = content.replace(/src="https:\/\/www\.google\.com\/maps\/embed\?pb=[^"]+"/g, `src="${NEW_IFRAME_SRC}"`);
 

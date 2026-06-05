@@ -45,9 +45,18 @@ def update_html_file(filepath):
     content = re.sub(r'"latitude":\s*"[^"]*"', f'"latitude": "{NEW_LAT}"', content)
     content = re.sub(r'"longitude":\s*"[^"]*"', f'"longitude": "{NEW_LON}"', content)
 
-    # 3. Update Map Iframes
+    # 3. Update Map Iframes with security attributes
+    security_attrs = 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"'
+
+    def add_security_attrs(match):
+        iframe_tag = match.group(0)
+        if 'sandbox=' not in iframe_tag:
+            return iframe_tag.replace('>', f' {security_attrs}>', 1)
+        return iframe_tag
+
+    content = re.sub(r'<iframe[^>]*src="https://(maps\.google\.com/maps\?q=|www\.google\.com/maps/embed\?pb=)[^"]+"[^>]*>', add_security_attrs, content)
+
     content = re.sub(r'src="https://maps\.google\.com/maps\?q=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
-    # Also catch other variations if any
     content = re.sub(r'src="https://www\.google\.com/maps/embed\?pb=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
 
     # 4. Inject Growth Narrative if not present and if it's a main page (not privacy/terms)
