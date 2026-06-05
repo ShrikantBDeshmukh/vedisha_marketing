@@ -63,4 +63,50 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     injectProgressBar();
 
+    // 4. Global Accessible Copy Utility
+    const initCopyUtility = () => {
+        const announcer = document.createElement('div');
+        announcer.id = 'copy-announcer';
+        announcer.className = 'sr-only';
+        announcer.setAttribute('aria-live', 'polite');
+        document.body.appendChild(announcer);
+
+        const timeouts = new Map();
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-copy]');
+            if (!btn) return;
+
+            const textToCopy = btn.getAttribute('data-copy');
+            if (!textToCopy) return;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const label = btn.querySelector('span') || btn;
+                const originalText = label.getAttribute('data-original-text') || label.textContent;
+
+                if (!label.hasAttribute('data-original-text')) {
+                    label.setAttribute('data-original-text', originalText);
+                }
+
+                label.textContent = 'Copied!';
+                announcer.textContent = 'Text copied to clipboard';
+
+                if (timeouts.has(btn)) {
+                    clearTimeout(timeouts.get(btn));
+                }
+
+                const timeoutId = setTimeout(() => {
+                    label.textContent = originalText;
+                    timeouts.delete(btn);
+                }, 2000);
+
+                timeouts.set(btn, timeoutId);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                announcer.textContent = 'Failed to copy text';
+            });
+        });
+    };
+    initCopyUtility();
+
 });
