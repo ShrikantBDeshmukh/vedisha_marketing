@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: unobserve after animation
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         observer.observe(el);
     });
 
-    // 2. Real-time Form Validation (if forms exist)
+    // 2. Real-time Form Validation
     const forms = document.querySelectorAll('form');
     forms.forEach(form => {
         const inputs = form.querySelectorAll('input, textarea');
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const progressContainer = document.createElement('div');
         progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent;';
         const progressBar = document.createElement('div');
-        progressBar.style = 'width:0%; height:100%; background:var(--c-accent); transition: width 0.1s;';
+        progressBar.style = 'width:0%; height:100%; background:var(--c-accent, #0d9488); transition: width 0.1s;';
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
@@ -62,5 +62,56 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     };
     injectProgressBar();
+
+    // 4. Global Accessible Copy-to-Clipboard Utility
+    const initCopyUtility = () => {
+        const announcer = document.createElement('div');
+        announcer.id = 'copy-announcer';
+        announcer.className = 'sr-only';
+        announcer.setAttribute('aria-live', 'polite');
+        document.body.appendChild(announcer);
+
+        const timeouts = new Map();
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-copy]');
+            if (!btn) return;
+
+            const textToCopy = btn.getAttribute('data-copy');
+            const label = btn.querySelector('span') || btn;
+
+            // Store original text on first copy if not already stored
+            if (!btn.hasAttribute('data-original-text')) {
+                btn.setAttribute('data-original-text', label.textContent);
+            }
+            const originalText = btn.getAttribute('data-original-text');
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    // Visual feedback
+                    label.textContent = 'Copied!';
+
+                    // Accessibility feedback
+                    announcer.textContent = `Copied to clipboard: ${textToCopy}`;
+
+                    // Clear existing timeout for this specific button
+                    if (timeouts.has(btn)) {
+                        clearTimeout(timeouts.get(btn));
+                    }
+
+                    const timeout = setTimeout(() => {
+                        label.textContent = originalText;
+                        announcer.textContent = '';
+                        timeouts.delete(btn);
+                    }, 2000);
+
+                    timeouts.set(btn, timeout);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+        });
+    };
+    initCopyUtility();
 
 });
