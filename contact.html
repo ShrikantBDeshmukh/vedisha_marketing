@@ -194,25 +194,6 @@
 
 </main>
 
-  <script>
-  (function () {
-    'use strict';
-    const copyBtn = document.getElementById('copyEmailBtn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        const email = this.getAttribute('data-copy');
-        const label = this.querySelector('span');
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(email).then(() => {
-            label.textContent = 'Copied!';
-            setTimeout(() => { label.textContent = 'Copy'; }, 2000);
-          });
-        }
-      });
-    }
-  })();
-  </script>
-
   <script src="./js/global.min.js"></script>
 </body>
 </html>
