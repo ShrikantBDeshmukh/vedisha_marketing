@@ -45,10 +45,12 @@ def update_html_file(filepath):
     content = re.sub(r'"latitude":\s*"[^"]*"', f'"latitude": "{NEW_LAT}"', content)
     content = re.sub(r'"longitude":\s*"[^"]*"', f'"longitude": "{NEW_LON}"', content)
 
-    # 3. Update Map Iframes
-    content = re.sub(r'src="https://maps\.google\.com/maps\?q=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
+    # 3. Update Map Iframes with security attributes
+    security_attrs = 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"'
+
+    content = re.sub(r'src="https://maps\.google\.com/maps\?q=[^"]+"', f'src="{NEW_IFRAME_SRC}" {security_attrs}', content)
     # Also catch other variations if any
-    content = re.sub(r'src="https://www\.google\.com/maps/embed\?pb=[^"]+"', f'src="{NEW_IFRAME_SRC}"', content)
+    content = re.sub(r'src="https://www\.google\.com/maps/embed\?pb=[^"]+"', f'src="{NEW_IFRAME_SRC}" {security_attrs}', content)
 
     # 4. Inject Growth Narrative if not present and if it's a main page (not privacy/terms)
     if "The Marathwada Growth Narrative" not in content and "index.html" not in filepath and "privacy" not in filepath and "terms" not in filepath:

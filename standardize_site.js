@@ -42,9 +42,11 @@ files.forEach(file => {
     content = content.replace(/"latitude":\s*"[^"]*"/g, `"latitude": "${NEW_LAT}"`);
     content = content.replace(/"longitude":\s*"[^"]*"/g, `"longitude": "${NEW_LON}"`);
 
-    // 2. Update Iframes
-    content = content.replace(/src="https:\/\/maps\.google\.com\/maps\?q=[^"]+"/g, `src="${NEW_IFRAME_SRC}"`);
-    content = content.replace(/src="https:\/\/www\.google\.com\/maps\/embed\?pb=[^"]+"/g, `src="${NEW_IFRAME_SRC}"`);
+    // 2. Update Iframes with security attributes
+    const securityAttrs = 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"';
+
+    content = content.replace(/src="https:\/\/maps\.google\.com\/maps\?q=[^"]+"/g, `src="${NEW_IFRAME_SRC}" ${securityAttrs}`);
+    content = content.replace(/src="https:\/\/www\.google\.com\/maps\/embed\?pb=[^"]+"/g, `src="${NEW_IFRAME_SRC}" ${securityAttrs}`);
 
     // 3. Update hardcoded address strings (common in sub-pages)
     content = content.replace(/Shop No\. 6, Malkhare Classic, 1st Floor, Near Jawahar Nagar Police Station, Garkheda Area, Chhatrapati Sambhaji Nagar, MH 431009/g, "1st Floor, Malkhare Classic, Shop No. 6, Near Jawahar Nagar Road, Garkheda Area, Chhatrapati Sambhajinagar, Maharashtra 431009");
