@@ -75,7 +75,8 @@
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden pt-20">
 
-  <main id="main-content"  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" id="main">
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+    <div id="copy-announcer" class="sr-only" aria-live="polite"></div>
 
     <header class="max-w-4xl mx-auto pt-24 pb-16 text-center">
       <span class="inline-block bg-teal-100 text-teal-700 font-bold px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-6">Let's Talk</span>
@@ -198,14 +199,27 @@
   (function () {
     'use strict';
     const copyBtn = document.getElementById('copyEmailBtn');
+    const announcer = document.getElementById('copy-announcer');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         const email = this.getAttribute('data-copy');
         const label = this.querySelector('span');
         if (navigator.clipboard) {
           navigator.clipboard.writeText(email).then(() => {
+            const originalText = label.textContent;
             label.textContent = 'Copied!';
-            setTimeout(() => { label.textContent = 'Copy'; }, 2000);
+            announcer.textContent = 'Email address copied to clipboard';
+
+            // Visual feedback
+            this.classList.add('border-teal-500', 'bg-teal-50');
+
+            if (this._copyTimeout) clearTimeout(this._copyTimeout);
+
+            this._copyTimeout = setTimeout(() => {
+              label.textContent = originalText;
+              this.classList.remove('border-teal-500', 'bg-teal-50');
+              announcer.textContent = '';
+            }, 2000);
           });
         }
       });
