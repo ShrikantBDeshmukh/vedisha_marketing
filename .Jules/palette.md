@@ -5,3 +5,7 @@
 ## 2026-05-22 - [Accessible Interactive Cards]
 **Learning:** Interactive "cards" or "tiles" that use inline `onclick` often lack keyboard support and screen reader context. Simply adding a click listener is insufficient for true accessibility.
 **Action:** Always implement the following for interactive cards: `role="button"`, `tabindex="0"`, `aria-expanded` (if toggling state), and `aria-labelledby` linked to the card's internal heading. In JS, handle both `click` and `keydown` (Enter/Space) to ensure all users can interact with the element.
+
+## 2025-05-15 - [Lead Form Submission Feedback]
+**Learning:** For lead forms in static landing pages, a multi-stage submission feedback (Loading -> Success) significantly reduces user anxiety and prevents duplicate entries. Using `aria-live="polite"` on the feedback container ensures that non-visual users are notified of the submission status.
+**Action:** Intercept form submissions via an IIFE to manage localized states. Implement a minimum 1s simulated delay if the backend is fast or asynchronous, ensuring the "Sending..." state is perceptible. Always include a smooth scroll to the feedback element to ensure visibility on mobile viewports.
