@@ -106,12 +106,12 @@
 .service-icon {
   width: 64px; height: 64px;
   margin-bottom: 32px;
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(37, 99, 235, 0.08); /* blue-600 with opacity */
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--c-accent);
+  color: #2563eb; /* blue-600 */
   transition: transform 0.4s var(--ease-out);
 }
 
@@ -223,17 +223,17 @@
   gap: 8px;
   margin-top: 24px;
   font-weight: 700;
-  color: var(--c-accent);
+  color: #2563eb; /* blue-600 */
   text-decoration: none;
   font-size: 1rem;
   padding: 12px 20px;
-  background: rgba(124, 58, 237, 0.05);
+  background: rgba(37, 99, 235, 0.05);
   border-radius: var(--radius-md);
   transition: all 0.3s var(--ease-out);
 }
 
 .service-details .service-link:hover {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(37, 99, 235, 0.1);
   transform: translateX(4px);
 }
 
