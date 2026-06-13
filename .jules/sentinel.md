@@ -1,0 +1,4 @@
+## 2025-05-15 - [CRITICAL] Sensitive Data Exposure via Tracked Logs and Incomplete CSP
+**Vulnerability:** The repository was tracking `server.log`, which contained internal request patterns and IP addresses. Additionally, the Content Security Policy (CSP) in `_headers` lacked an entry for `https://cdn.tailwindcss.com`, which was used across the site, making the policy inconsistent with the application's runtime dependencies.
+**Learning:** Development-time artifacts (logs) and large backup archives (`.zip`) were not excluded in `.gitignore`, leading to accidental exposure. The CSP was likely manually configured without a full audit of external script dependencies.
+**Prevention:** Strictly enforce `.gitignore` rules for `*.log` and `*.zip` from the start. Regularly audit `_headers` against actual script usage in HTML files to ensure CSP synchronization.
