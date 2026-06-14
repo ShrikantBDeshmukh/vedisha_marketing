@@ -31,7 +31,15 @@
     line-height: 1.6;
     margin-top: 0.5rem;
 }
-/* Mega Menu overrides */
-.group:hover .mega-menu {
-    display: flex !important;
+/* Accessibility: Focus Indicators */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* Mega Menu Accessibility & Interactions */
+.group:hover .mega-menu,
+.group:focus-within .mega-menu {
+  display: grid !important;
 }
