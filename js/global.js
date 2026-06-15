@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: Stop observing once visible to reduce runtime overhead
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -54,12 +54,38 @@ document.addEventListener('DOMContentLoaded', () => {
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        // Performance: Cache dimensions and throttle scroll updates with requestAnimationFrame
+        let scrollHeight = 0;
+        let clientHeight = 0;
+        let ticking = false;
+
+        const updateDimensions = () => {
+            scrollHeight = document.documentElement.scrollHeight;
+            clientHeight = document.documentElement.clientHeight;
+        };
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            const maxScroll = scrollHeight - clientHeight;
+            if (maxScroll > 0) {
+                const progress = (scrollTop / maxScroll) * 100;
+                progressBar.style.width = progress + '%';
+            }
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
         }, { passive: true });
+
+        // Update dimensions on load and resize to prevent layout thrashing during scroll
+        window.addEventListener('resize', updateDimensions);
+        window.addEventListener('orientationchange', updateDimensions);
+        window.addEventListener('load', updateDimensions);
+        updateDimensions();
     };
     injectProgressBar();
 
