@@ -75,7 +75,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden pt-20">
 
-  <main id="main-content"  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" id="main">
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
 
     <header class="max-w-4xl mx-auto pt-24 pb-16 text-center">
       <span class="inline-block bg-teal-100 text-teal-700 font-bold px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-6">Let's Talk</span>
@@ -117,8 +117,9 @@
             <a href="mailto:vedishamarketing@gmail.com" id="emailLink" class="text-xl md:text-2xl font-bold text-slate-900 hover:text-teal-700 transition break-all md:break-normal">vedishamarketing@gmail.com</a>
             <button class="copy-btn shrink-0 px-4 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition flex items-center gap-2 group" id="copyEmailBtn" aria-label="Copy email address" data-copy="vedishamarketing@gmail.com">
               <svg viewBox="0 0 24 24" fill="none" class="text-slate-400 group-hover:text-teal-700 transition" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-              <span class="text-sm font-bold text-slate-700">Copy</span>
+              <span class="text-sm font-bold text-slate-700" id="copy-label">Copy</span>
             </button>
+            <div id="copy-announcer" class="sr-only" aria-live="polite"></div>
           </div>
         </div>
 
@@ -198,14 +199,24 @@
   (function () {
     'use strict';
     const copyBtn = document.getElementById('copyEmailBtn');
+    const announcer = document.getElementById('copy-announcer');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         const email = this.getAttribute('data-copy');
         const label = this.querySelector('span');
         if (navigator.clipboard) {
           navigator.clipboard.writeText(email).then(() => {
+            if (this._copyTimeout) clearTimeout(this._copyTimeout);
+
             label.textContent = 'Copied!';
-            setTimeout(() => { label.textContent = 'Copy'; }, 2000);
+            this.classList.add('border-teal-500', 'bg-teal-50');
+            if (announcer) announcer.textContent = 'Email address copied to clipboard';
+
+            this._copyTimeout = setTimeout(() => {
+              label.textContent = 'Copy';
+              this.classList.remove('border-teal-500', 'bg-teal-50');
+              if (announcer) announcer.textContent = '';
+            }, 2000);
           });
         }
       });
