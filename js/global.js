@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
+    // 0. Accessibility: Check for prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     // 1. Motion UI: Intersection Observer for fade-up effects
     const observerOptions = {
         root: null,
@@ -12,8 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: stop observing once element is visible
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -21,6 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Apply to various components
     const elementsToAnimate = document.querySelectorAll('.glass-card, .service-item, .metric-card, .work-item, .section-header, h1, h2, .fade-up');
     elementsToAnimate.forEach((el, index) => {
+        if (prefersReducedMotion) {
+            el.classList.add('is-visible');
+            return;
+        }
         if (!el.classList.contains('fade-up')) {
             el.classList.add('fade-up');
         }
@@ -47,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Fluid Progress Bar (Reading Progress)
     const injectProgressBar = () => {
+        if (prefersReducedMotion) return;
         const progressContainer = document.createElement('div');
         progressContainer.style = 'position:fixed; top:0; left:0; width:100%; height:3px; z-index:2000; background:transparent;';
         const progressBar = document.createElement('div');
@@ -54,12 +62,31 @@ document.addEventListener('DOMContentLoaded', () => {
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        let scrollHeight = 0;
+        let ticking = false;
+
+        const updateScrollHeight = () => {
+            scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        };
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
-        }, { passive: true });
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            progressBar.style.width = `${progress}%`;
+            ticking = false;
+        };
+
+        const onScroll = () => {
+            if (!ticking) {
+                requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', updateScrollHeight);
+        window.addEventListener('load', updateScrollHeight);
+        updateScrollHeight();
     };
     injectProgressBar();
 
