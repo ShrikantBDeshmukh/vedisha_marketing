@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: Stop observing once element is visible to reduce main thread overhead
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -54,12 +54,34 @@ document.addEventListener('DOMContentLoaded', () => {
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        // Optimization: Cache scroll height and use requestAnimationFrame to prevent layout thrashing
+        let scrollHeight = 0;
+        let ticking = false;
+
+        const updateScrollHeight = () => {
+            scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        };
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
             progressBar.style.width = progress + '%';
-        }, { passive: true });
+            ticking = false;
+        };
+
+        const onScroll = () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', updateScrollHeight);
+        window.addEventListener('load', updateScrollHeight);
+
+        // Initial calculation
+        updateScrollHeight();
     };
     injectProgressBar();
 
