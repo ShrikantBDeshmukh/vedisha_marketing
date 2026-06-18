@@ -8,12 +8,14 @@ document.addEventListener('DOMContentLoaded', () => {
         threshold: 0.15
     };
     
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Stop observing once visible to save background CPU/memory
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -24,6 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!el.classList.contains('fade-up')) {
             el.classList.add('fade-up');
         }
+
+        // Optimization: If user prefers reduced motion, skip the observer and show immediately
+        if (prefersReducedMotion) {
+            el.classList.add('is-visible');
+            return;
+        }
+
         el.style.transitionDelay = `${(index % 4) * 0.1}s`;
         observer.observe(el);
     });
@@ -54,12 +63,37 @@ document.addEventListener('DOMContentLoaded', () => {
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        let ticking = false;
+        let scrollHeight = 0;
+        let clientHeight = 0;
+
+        const updateMetrics = () => {
+            scrollHeight = document.documentElement.scrollHeight;
+            clientHeight = document.documentElement.clientHeight;
+        };
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            const maxScroll = scrollHeight - clientHeight;
+            if (maxScroll > 0) {
+                const progress = (scrollTop / maxScroll) * 100;
+                progressBar.style.width = progress + '%';
+            }
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
         }, { passive: true });
+
+        // Update metrics on load, resize and orientation change to avoid layout thrashing during scroll
+        window.addEventListener('resize', updateMetrics, { passive: true });
+        window.addEventListener('orientationchange', updateMetrics, { passive: true });
+        window.addEventListener('load', updateMetrics, { passive: true });
+        updateMetrics();
     };
     injectProgressBar();
 
