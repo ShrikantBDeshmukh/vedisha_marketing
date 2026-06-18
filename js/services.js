@@ -25,11 +25,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     serviceCards.forEach(card => {
-        card.addEventListener('click', () => toggleCard(card));
+        card.addEventListener('click', (e) => {
+            // Prevent toggling if a link was clicked
+            if (e.target.closest('a')) return;
+            toggleCard(card);
+        });
 
         // Keyboard accessibility: handle Enter and Space keys
         card.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
+                // Prevent toggling if focus is on a link
+                if (e.target.tagName === 'A') return;
+
                 e.preventDefault(); // Prevent page scroll on Space
                 toggleCard(card);
             }
