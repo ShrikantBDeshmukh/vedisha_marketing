@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                // Optional: keep observing if you want it to re-animate
-                // observer.unobserve(entry.target);
+                // Performance: Stop observing once element is visible
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -54,11 +54,26 @@ document.addEventListener('DOMContentLoaded', () => {
         progressContainer.appendChild(progressBar);
         document.body.appendChild(progressContainer);
 
-        window.addEventListener('scroll', () => {
+        // Performance: Cache scrollHeight and throttle updates with requestAnimationFrame
+        let scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        let ticking = false;
+
+        const updateProgress = () => {
             const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
             const progress = (scrollTop / scrollHeight) * 100;
-            progressBar.style.width = progress + '%';
+            progressBar.style.width = `${progress}%`;
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
         }, { passive: true });
     };
     injectProgressBar();
