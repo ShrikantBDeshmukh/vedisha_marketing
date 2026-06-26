@@ -1,0 +1,3 @@
+## 2025-05-14 - Navigation & Mega-Menu Accessibility
+**Learning:** In a static site using JS-injected components, active link highlighting must be handled dynamically by comparing `window.location.pathname` with link `href` attributes to ensure correct `aria-current="page"` application. Additionally, mega-menus with hover/focus transitions require an 'immediate' hide flag for the `Escape` key listener to ensure a responsive, jank-free exit from the menu state.
+**Action:** Use a dynamic path-matching utility in `js/header.js` for highlighting and implement `hideMenu(immediate=true)` to bypass timeouts during keyboard-triggered closures.
