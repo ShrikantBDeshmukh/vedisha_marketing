@@ -5,3 +5,7 @@
 ## 2025-05-16 - [CSS Waterfall Elimination via Script Injection]
 **Learning:** Using `@import` inside page-specific CSS files to load a `global.css` creates a sequential waterfall (HTML -> Page CSS -> Global CSS) that significantly delays the Critical Rendering Path. In a static site without a complex bundler, automating the injection of global styles directly into HTML `<head>` using maintenance scripts is the most efficient way to achieve parallel loading without manual overhead.
 **Action:** Remove `@import` from CSS and use `sync-components.js` or equivalent build scripts to manage global asset injection with relative path awareness.
+
+## 2026-06-26 - [Main-Thread Scroll Optimization]
+**Learning:** In vanilla JS environments, unthrottled scroll listeners for UI elements like progress bars trigger redundant layout calculations. Additionally, `IntersectionObserver` instances that continue observing elements after their one-time animation completes add unnecessary overhead to every scroll event.
+**Action:** Always decouple scroll-driven DOM updates using `requestAnimationFrame` with a `ticking` flag, and explicitly call `unobserve()` for one-shot visibility transitions.
