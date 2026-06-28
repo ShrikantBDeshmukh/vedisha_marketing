@@ -35,3 +35,9 @@
 .group:hover .mega-menu {
     display: flex !important;
 }
+
+/* Accessible focus indicators */
+a:focus-visible, button:focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 4px;
+}
