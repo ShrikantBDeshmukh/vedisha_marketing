@@ -1,0 +1,3 @@
+## 2026-07-02 - Active Link Highlighting & Accessibility
+**Learning:** In a dynamic header injected via JavaScript, active link highlighting must be handled at the point of injection by checking the current URL path. Additionally, ensuring icon-only buttons (like the mobile nav toggle) have explicit aria-labels and that interactive elements (like mega-menus) support keyboard interactions (Escape key) significantly improves the overall accessibility and "feel" of the site.
+**Action:** Always include aria-label for non-textual controls and implement active state logic for navigation menus during component initialization.
