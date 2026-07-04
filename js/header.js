@@ -13,7 +13,7 @@
         <span class="bg-gradient-to-br from-teal-400 to-blue-600 text-white w-10 h-10 flex items-center justify-center rounded-xl shadow-md" aria-hidden="true">V</span>
         <span>Vedisha</span>
       </a>
-      <button class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" type="button" aria-expanded="false" aria-controls="mobile-nav" id="nav-toggle">
+      <button class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" type="button" aria-expanded="false" aria-controls="mobile-nav" id="nav-toggle" aria-label="Toggle navigation menu">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
       </button>
       <nav class="hidden md:flex items-center gap-8" aria-label="Primary navigation">
@@ -46,4 +46,24 @@
           toggle.setAttribute('aria-expanded', nav.classList.contains('flex'));
       });
   }
+
+  // Active link highlighting
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  newHeader.querySelectorAll('a').forEach(link => {
+      if (link.getAttribute('href') === currentPath) {
+          link.classList.add('text-blue-600', 'font-bold');
+          link.classList.remove('text-slate-600');
+          link.setAttribute('aria-current', 'page');
+
+          // Highlight parent trigger if inside mega-menu
+          const megaMenu = link.closest('.mega-menu');
+          if (megaMenu) {
+              const trigger = megaMenu.previousElementSibling;
+              if (trigger && trigger.tagName === 'BUTTON') {
+                  trigger.classList.add('text-blue-600', 'font-bold');
+                  trigger.classList.remove('text-slate-600');
+              }
+          }
+      }
+  });
 })();
