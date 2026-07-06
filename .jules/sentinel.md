@@ -1,0 +1,4 @@
+## 2026-07-06 - Fixing Broken CSP and Hardening Security Headers
+**Vulnerability:** The existing Content Security Policy (CSP) was misconfigured, blocking essential external resources like Tailwind CSS and AOS, which led to functionality and styling breakages. Additionally, the headers lacked modern protections against clickjacking and form hijacking.
+**Learning:** Static CSP configurations often fall out of sync with evolving external dependencies. Relying on CDNs like `unpkg.com` for scripts requires careful whitelisting of specific versions or files to minimize the attack surface, rather than whitelisting the entire domain which is a known CSP bypass risk.
+**Prevention:** Regularly audit CSP violations using automated tools (like Playwright) that simulate the production header environment. Implement granular whitelisting and prioritize `frame-ancestors 'none'` and `form-action 'self'` to provide defense-in-depth against UI redressing and data exfiltration.
