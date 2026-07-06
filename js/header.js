@@ -46,4 +46,15 @@
           toggle.setAttribute('aria-expanded', nav.classList.contains('flex'));
       });
   }
+
+  // Active link highlighting
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  newHeader.querySelectorAll('nav a, #mobile-nav a').forEach(link => {
+    const linkPath = link.getAttribute('href').split('/').pop();
+    if (linkPath === currentPath) {
+      link.setAttribute('aria-current', 'page');
+      link.classList.remove('text-slate-600');
+      link.classList.add('text-blue-600');
+    }
+  });
 })();
