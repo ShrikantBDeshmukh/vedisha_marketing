@@ -63,4 +63,36 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     injectProgressBar();
 
+    // 4. Back to Top Button
+    const injectBackToTop = () => {
+        const backToTopBtn = document.createElement('button');
+        backToTopBtn.id = 'back-to-top';
+        backToTopBtn.setAttribute('aria-label', 'Back to top');
+        backToTopBtn.className = 'fixed bottom-8 right-8 z-[2000] p-3 rounded-xl bg-white/90 backdrop-blur-md border border-slate-200 text-slate-900 shadow-xl opacity-0 invisible transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600';
+        backToTopBtn.innerHTML = `
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        `;
+        document.body.appendChild(backToTopBtn);
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('opacity-0', 'invisible');
+                backToTopBtn.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopBtn.classList.add('opacity-0', 'invisible');
+                backToTopBtn.classList.remove('opacity-100', 'visible');
+            }
+        }, { passive: true });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    };
+    injectBackToTop();
+
 });
