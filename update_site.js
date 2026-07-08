@@ -69,7 +69,8 @@ const globalCss = `
     margin-top: 0.5rem;
 }
 /* Mega Menu overrides */
-.group:hover .mega-menu {
+.group:hover .mega-menu,
+.mega-menu.is-open {
     display: flex !important;
 }
 `;
@@ -81,8 +82,8 @@ const cats = Object.keys(categories);
 let desktopNavLinks = `
 <a href="index.html" class="text-slate-600 font-semibold hover:text-blue-600 transition">Home</a>
 <div class="relative group">
-    <button class="text-slate-600 font-semibold hover:text-blue-600 transition inline-flex items-center gap-1">Expertise <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
-    <div class="mega-menu hidden absolute top-full left-1/2 -translate-x-1/2 mt-4 bg-white shadow-2xl border border-slate-100 rounded-2xl p-6 w-[800px] grid-cols-3 gap-6">
+    <button id="expertise-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="expertise-menu" class="text-slate-600 font-semibold hover:text-blue-600 transition inline-flex items-center gap-1">Expertise <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+    <div id="expertise-menu" class="mega-menu hidden absolute top-full left-1/2 -translate-x-1/2 mt-4 bg-white shadow-2xl border border-slate-100 rounded-2xl p-6 w-[800px] grid-cols-3 gap-6">
 `;
 for (const cat of cats) {
     if (cat === "Company") continue;
@@ -145,6 +146,50 @@ const headerJs = `
           nav.classList.toggle('hidden');
           nav.classList.toggle('flex');
           toggle.setAttribute('aria-expanded', nav.classList.contains('flex'));
+      });
+  }
+
+  const trigger = newHeader.querySelector('#expertise-trigger');
+  const menu = newHeader.querySelector('#expertise-menu');
+  if (trigger && menu) {
+      const toggleMenu = (show) => {
+          const currentlyHidden = menu.classList.contains('hidden');
+          const shouldShow = show !== undefined ? show : currentlyHidden;
+
+          if (shouldShow) {
+              menu.classList.remove('hidden');
+              menu.classList.add('is-open');
+              trigger.setAttribute('aria-expanded', 'true');
+          } else {
+              menu.classList.add('hidden');
+              menu.classList.remove('is-open');
+              trigger.setAttribute('aria-expanded', 'false');
+          }
+      };
+
+      trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          toggleMenu();
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleMenu();
+          }
+      });
+
+      document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+              toggleMenu(false);
+              trigger.focus();
+          }
+      });
+
+      document.addEventListener('click', (e) => {
+          if (!trigger.contains(e.target) && !menu.contains(e.target)) {
+              toggleMenu(false);
+          }
       });
   }
 })();
