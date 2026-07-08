@@ -93,11 +93,11 @@ const headerHtml = `
         ${corePages.map(p => `<a href="${p.link}" class="text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-md font-medium text-sm transition-colors">${p.name}</a>`).join('')}
         
         <div class="relative group">
-          <button class="flex items-center text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-md font-medium text-sm transition-colors">
+          <button id="services-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="services-menu" class="flex items-center text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-md font-medium text-sm transition-colors">
             Services
             <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
           </button>
-          <div class="absolute left-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+          <div id="services-menu" class="absolute left-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
             <div class="max-h-[60vh] overflow-y-auto py-2">
               ${servicePages.map(p => `<a href="${p.link}" class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">${p.name}</a>`).join('')}
             </div>
@@ -105,11 +105,11 @@ const headerHtml = `
         </div>
 
         <div class="relative group">
-          <button class="flex items-center text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-md font-medium text-sm transition-colors">
+          <button id="locations-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="locations-menu" class="flex items-center text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-md font-medium text-sm transition-colors">
             Locations
             <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
           </button>
-          <div class="absolute left-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+          <div id="locations-menu" class="absolute left-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
             <div class="max-h-[60vh] overflow-y-auto py-2">
               ${localPages.map(p => `<a href="${p.link}" class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">${p.name}</a>`).join('')}
             </div>
@@ -371,6 +371,55 @@ document.addEventListener('DOMContentLoaded', () => {
       iconClose.classList.toggle('hidden');
     });
   }
+
+  const setupDropdown = (triggerId, menuId) => {
+    const trigger = document.getElementById(triggerId);
+    const menu = document.getElementById(menuId);
+    if (!trigger || !menu) return;
+
+    const toggle = (show) => {
+      const isVisible = !menu.classList.contains('invisible');
+      const shouldShow = show !== undefined ? show : !isVisible;
+
+      if (shouldShow) {
+        menu.classList.remove('opacity-0', 'invisible');
+        menu.classList.add('opacity-100', 'visible');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        menu.classList.add('opacity-0', 'invisible');
+        menu.classList.remove('opacity-100', 'visible');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggle();
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('invisible')) {
+        toggle(false);
+        trigger.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!trigger.contains(e.target) && !menu.contains(e.target)) {
+        toggle(false);
+      }
+    });
+  };
+
+  setupDropdown('services-trigger', 'services-menu');
+  setupDropdown('locations-trigger', 'locations-menu');
 
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
